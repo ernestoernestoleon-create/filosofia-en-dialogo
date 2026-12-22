@@ -1,0 +1,1 @@
+window.__PLATON_AUDIO__={"apologia": "assets/audio-apologia.mp3", "criton": "assets/audio-criton.mp3", "eutifron": "assets/audio-eutifron.mp3", "lisis": "assets/audio-lisis.mp3", "laques": "assets/audio-laques.mp3", "banquete": "assets/audio-banquete.mp3"};
