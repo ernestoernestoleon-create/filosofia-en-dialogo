@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Proyecto Educativo Ernesto León. Seis diálogos de Platón completos, libro a libro y página a página: leer, escuchar, conversar, interpretar, reflexionar, comentaristas y ediciones."
+    />
+    <link rel="icon" href="data:," />
+    <title>Diálogos de Platón — Filosofía en diálogo</title>
+    <link rel="stylesheet" href="assets/app.css" />
+    <style>
+      html,
+      body {
+        background: #07272f;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+      }
+      /* La barra inferior respeta la zona segura y la barra del aparato. */
+      .pb-safe {
+        padding-bottom: max(
+          env(safe-area-inset-bottom, 0px),
+          var(--bottom-padding, 0px)
+        );
+      }
+      .abriendo {
+        margin: 0;
+        padding: 4rem 1rem;
+        text-align: center;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 1.5rem;
+        color: #c3cdc2;
+      }
+    </style>
+    <!-- Portadas, imágenes y audios de Comentaristas van incrustados como
+         data URI en estos archivos, para que la copia exportada sea un
+         HTML autocontenido sin rutas relativas a los medios. -->
+    <script defer src="assets/media.js"></script>
+    <script defer src="assets/audio.js"></script>
+    
+    
+    
+    
+    
+    <script defer src="assets/app.js"></script>
+  </head>
+  <body>
+    <div data-platon-root>
+      <p class="abriendo">Abriendo la biblioteca…</p>
+    </div>
+    <noscript>
+      <p class="abriendo">
+        Para leer los diálogos completos hace falta activar JavaScript en el
+        navegador.
+      </p>
+    </noscript>
+</html>
