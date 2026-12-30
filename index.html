@@ -152,6 +152,16 @@
     stroke-linecap:round;stroke-linejoin:round;flex:none}
   .modulos .num{font-size:12.5px;font-weight:800;color:#8a6d33;line-height:1.1}
   .modulos .nombre{font-size:14.5px;font-weight:700;line-height:1.18}
+  /* Don Quijote y Biblia: misma composición que en sus aplicaciones.
+     Solo numerito, ícono y título; sin letras pequeñitas. */
+  .modulos.compacta{grid-template-columns:repeat(2,1fr)}
+  .modulos.compacta button{
+    flex-direction:row;justify-content:flex-start;text-align:left;
+    min-height:64px;padding:10px 12px;gap:9px;
+  }
+  .modulos.compacta svg{width:24px;height:24px}
+  .modulos.compacta .num{font-size:13px}
+  .modulos.compacta .nombre{font-size:15px;font-weight:800}
 
   .panel-modulo{
     margin-top:14px;background:var(--cream-card);color:var(--ink);
@@ -442,6 +452,8 @@ function mostrarObra(obra, desplazar){
   var abrir = document.getElementById('abrirApp');
   if (obra.enlace){ abrir.href = obra.enlace; abrir.style.display = 'inline-block'; }
   else { abrir.style.display = 'none'; }
+  document.getElementById('modulos').classList.toggle('compacta',
+    obra.id === 'quijote' || obra.id === 'biblia');
   document.getElementById('tarjeta').setAttribute('aria-label', obra.autor + ', ' + obra.titulo);
   document.title = obra.titulo + ' · Filosofía en diálogo';
 
