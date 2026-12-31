@@ -148,11 +148,14 @@
   footer .creditos a{color:var(--gold-soft)}
   footer .web a{display:inline-block;padding:8px;font-size:19px;font-weight:800;color:var(--gold-soft);
     text-decoration:none}
+
+  .topnav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .topnav .volver{align-self:auto}
 </style>
 </head>
 <body class="oscuro">
 <div class="main"><div class="hoja">
-  <a class="volver" href="index.html">← Biblioteca</a>
+  <nav class="topnav" aria-label="Navegación"><a class="volver" href="index.html">← Biblioteca</a><a class="volver regreso" href="https://filosofiaendialogo.org/">Regreso a la página principal</a></nav>
   <header class="app-head">
     <p class="marca">Filosofía en diálogo</p>
     <p class="proyecto">Proyecto Educativo Ernesto León</p>
@@ -503,7 +506,8 @@ $("btnPausa").addEventListener("click",function(){
 });
 
 /* ---------- Módulos ---------- */
-function irAPagina(p){ abrirModulo("leer"); pintarPagina(p,true); }
+function irAPagina(p){ abrirModulo("leer", false);
+window.scrollTo(0,0); /* Abre arriba: carátula y módulos, sin saltar a la zona de lectura */ pintarPagina(p,true); }
 function botonPagina(p, etiqueta){
   return '<button type="button" class="btn-ir" data-ir="'+p+'">'+esc(etiqueta||("Leer en el libro · pág. "+p))+'</button>';
 }
@@ -729,7 +733,7 @@ var CONTENIDO = {
   }
 };
 
-function abrirModulo(id){
+function abrirModulo(id, desplazar){
   document.querySelectorAll("#modulos button").forEach(function(b){
     var activo = b.getAttribute("data-modulo")===id;
     b.classList.toggle("activo", activo);
@@ -740,7 +744,7 @@ function abrirModulo(id){
     $("panelLector").classList.remove("oculto");
     $("lectorTitulo").textContent = id==="leer" ? "Leer" : "Escuchar";
     $("lectorIntro").textContent = id==="leer" ? CFG.leerIntro : CFG.escucharIntro;
-    pintarPagina(paginaActual,true);
+    pintarPagina(paginaActual, desplazar!==false);
     return;
   }
   detenerVoz();
@@ -752,7 +756,7 @@ function abrirModulo(id){
   $("panelModulo").classList.remove("oculto");
   enlazarBotonesPagina($("moduloCuerpo"));
   if (c.montar) c.montar();
-  $("panelModulo").scrollIntoView({block:"start",behavior:"smooth"});
+  if (desplazar!==false) $("panelModulo").scrollIntoView({block:"start",behavior:"smooth"});
 }
 
 $("modulos").innerHTML = MODULOS.map(function(m,i){
