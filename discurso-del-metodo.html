@@ -129,6 +129,11 @@
   .chips button{border-radius:999px;border:1px solid rgba(201,164,92,.6);background:rgba(0,0,0,.3);
     color:var(--cream);padding:9px 14px;font-size:15px;font-weight:600}
   .buscador{display:flex;gap:8px;flex-wrap:wrap}
+  .conversar-caja{display:flex;flex-direction:column;gap:10px}
+  .conversar-caja input{font-size:19px;padding:14px;border-radius:14px;width:100%;box-sizing:border-box}
+  .conversar-botones{display:flex;gap:8px;flex-wrap:wrap}
+  .conversar-botones .btn{flex:1 1 150px;padding:14px 12px;font-size:17px}
+  .btn.microfono,.btn.escuchar-respuesta{background:#1d1d1d;color:#fff;border-color:var(--gold)}
   .buscador input{flex:1;min-width:200px}
   .estado{color:var(--gold-soft);font-weight:700;min-height:1.4em}
   footer{margin-top:auto;padding-top:30px;text-align:center}
@@ -1016,8 +1021,12 @@ function tarjetaPaginaElegida(preguntas){
 var CONTENIDO = {
   conversar: function(){
     return {titulo:"Conversar", intro:CONVERSAR_INTRO,
-      html:'<div class="buscador"><input id="pregunta" type="text" placeholder="Escribe tu pregunta o unas palabras…" aria-label="Tu pregunta" />'
-        + '<button type="button" class="btn principal" id="btnPreguntar">Buscar en el libro</button></div>'
+      html:'<div class="buscador conversar-caja"><input id="pregunta" type="text" placeholder="Escribe tu pregunta o dicta con el micrófono…" aria-label="Tu pregunta" />'
+        + '<div class="conversar-botones"><button type="button" class="btn microfono" id="btnMicrofono">🎤 Dictar pregunta</button>'
+        + '<button type="button" class="btn principal" id="btnPreguntar">Preguntar</button></div>'
+        + '<p class="estado" id="estadoMicrofono" role="status"></p>'
+        + '<div class="conversar-botones"><button type="button" class="btn escuchar-respuesta" id="btnEscucharRespuesta" disabled>🔊 Escuchar la respuesta</button>'
+        + '<button type="button" class="btn" id="btnDetenerRespuesta">⏹ Detener</button></div></div>'
         + '<div class="chips">' + SUGERENCIAS.map(function(s){
             return '<button type="button" data-sugerencia="'+esc(s)+'">'+esc(s)+'</button>'; }).join("") + '</div>'
         + '<p class="estado" id="estadoBusqueda" role="status"></p><div id="resultados"></div>',
@@ -1049,9 +1058,15 @@ var CONTENIDO = {
             hallazgos = hallazgos.slice(0,8);
             if (!hallazgos.length){
               $("estadoBusqueda").textContent = "No encontré pasajes con esas palabras. Prueba con otras palabras del libro.";
+              respuestaTexto = ""; $("btnEscucharRespuesta").disabled = true;
               $("resultados").innerHTML = ""; return;
             }
             $("estadoBusqueda").textContent = "Estos son los pasajes del libro que mejor responden:";
+            respuestaTexto = "Estos son los pasajes del libro que mejor responden a tu pregunta. " + hallazgos.slice(0,4).map(function(h){
+              var ex = h.pg.parrafos.map(function(x){return x.t;}).join(" ").replace(/\s+/g," ").slice(0,420);
+              return h.libro.title + ", página " + h.pg.page + ": " + ex;
+            }).join(". ");
+            $("btnEscucharRespuesta").disabled = false;
             $("resultados").innerHTML = hallazgos.map(function(h){
               var extracto = h.textoEs.replace(/\s+/g," ").slice(0,420);
               var enIngles = h.pg.parrafos.length && h.pg.parrafos[0].lang==="en";
@@ -1068,6 +1083,54 @@ var CONTENIDO = {
             $("estadoBusqueda").textContent = "No se pudo cargar el libro para buscar. Comprueba tu conexión.";
           });
         };
+        var respuestaTexto = "";
+        $("btnEscucharRespuesta").addEventListener("click",function(){
+          if (!respuestaTexto) return;
+          if (!window.speechSynthesis){
+            $("estadoMicrofono").textContent = "Este aparato no puede leer la respuesta en voz alta.";
+            return;
+          }
+          detenerVoz();
+          hablando = true; seguirEscuchando = false;
+          $("estadoMicrofono").textContent = "Escuchando la respuesta… Toca Detener cuando quieras pararla.";
+          hablarTexto(respuestaTexto, function(){
+            hablando = false; actualizarBotonesVoz();
+            $("estadoMicrofono").textContent = "";
+          });
+          actualizarBotonesVoz();
+        });
+        $("btnDetenerRespuesta").addEventListener("click",function(){
+          detenerVoz();
+          $("estadoMicrofono").textContent = "";
+        });
+        $("btnMicrofono").addEventListener("click",function(){
+          var Reconocimiento = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!Reconocimiento){
+            $("estadoMicrofono").textContent = "Este aparato no deja dictar aquí. Toca la cajita de la pregunta y usa el micrófono de tu teclado para dictarla.";
+            $("pregunta").focus();
+            return;
+          }
+          var rec = new Reconocimiento();
+          rec.lang = "es-ES";
+          rec.interimResults = false;
+          $("estadoMicrofono").textContent = "Te escucho… habla ahora.";
+          rec.onresult = function(e){
+            var dicho = e.results[0][0].transcript;
+            $("pregunta").value = dicho;
+            $("estadoMicrofono").textContent = "Escuché: «" + dicho + "». Buscando la respuesta…";
+            buscar(dicho);
+          };
+          rec.onerror = function(){
+            $("estadoMicrofono").textContent = "No pude escuchar el dictado. Toca la cajita de la pregunta y usa el micrófono de tu teclado, o escribe tu pregunta.";
+          };
+          rec.onend = function(){
+            if ($("estadoMicrofono").textContent.indexOf("Te escucho")===0)
+              $("estadoMicrofono").textContent = "No escuché nada. Toca otra vez «Dictar pregunta» y habla cerca del micrófono.";
+          };
+          try { rec.start(); } catch(err){
+            $("estadoMicrofono").textContent = "Este aparato no deja dictar aquí. Toca la cajita de la pregunta y usa el micrófono de tu teclado para dictarla.";
+          }
+        });
         $("btnPreguntar").addEventListener("click",function(){ buscar($("pregunta").value); });
         $("pregunta").addEventListener("keydown",function(e){ if(e.key==="Enter") buscar(this.value); });
         document.querySelectorAll("button[data-sugerencia]").forEach(function(b){
