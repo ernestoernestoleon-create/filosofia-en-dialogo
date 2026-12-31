@@ -1265,8 +1265,10 @@ document.querySelectorAll("#modulos button").forEach(function(b){
 });
 
 /* Al abrir: el lector, en la página donde quedó la lectura */
-abrirModulo("leer");
-
+abrirModulo("leer",false);
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+window.scrollTo(0,0);
+requestAnimationFrame(function(){window.scrollTo(0,0);});
 </script>
 </body>
 </html>
